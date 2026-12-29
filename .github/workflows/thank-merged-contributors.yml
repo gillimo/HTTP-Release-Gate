@@ -5,18 +5,22 @@ on:
     branches: [main]
 
 permissions: {}
+concurrency:
+  group: thank-contributor-${{ github.sha }}
+  cancel-in-progress: false
 
 jobs:
-  thank:
-    # Only run in the upstream repository, never in a contributor's fork.
+  identify:
     if: github.repository_id == '1503407516'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     permissions:
-      pull-requests: write
-    concurrency:
-      group: thank-contributor-${{ github.sha }}
-      cancel-in-progress: false
+      pull-requests: read
+    outputs:
+      number: ${{ steps.contribution.outputs.number }}
+      author: ${{ steps.contribution.outputs.author }}
+      date: ${{ steps.contribution.outputs.date }}
+      first: ${{ steps.contribution.outputs.first }}
     steps:
       # No checkout, contributor code, or additional secrets.
       - name: Identify an eligible merged contribution
@@ -67,108 +71,71 @@ jobs:
             break
           done <<< "$numbers"
 
+  certificate:
+    needs: identify
+    if: needs.identify.outputs.first == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    outputs:
+      artifact_url: ${{ steps.certificate.outputs.artifact-url }}
+    steps:
+      # A reviewed upstream main revision, never a fork or proposed PR head.
+      # This job has no pull-request write permission.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: .github/certificates
       - name: Generate project appreciation certificate
-        if: steps.contribution.outputs.first == 'true'
         env:
-          CONTRIBUTOR: ${{ steps.contribution.outputs.author }}
-          PR: ${{ steps.contribution.outputs.number }}
-          MERGE_DATE: ${{ steps.contribution.outputs.date }}
+          CONTRIBUTOR: ${{ needs.identify.outputs.author }}
+          PR: ${{ needs.identify.outputs.number }}
+          MERGE_DATE: ${{ needs.identify.outputs.date }}
         run: |
           set -euo pipefail
-          # Build a small, printable PDF with standard built-in fonts.
-          # No dependency install, secrets, or contributor-supplied code.
-          python3 - <<'PY'
-          import datetime
-          import os
-          import re
-          from pathlib import Path
-
-          login = os.environ["CONTRIBUTOR"]
-          pr = os.environ["PR"]
-          date = os.environ["MERGE_DATE"]
-          assert re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}", login)
-          assert re.fullmatch(r"[1-9][0-9]*", pr)
-          datetime.date.fromisoformat(date)
-          url = f"https://github.com/ppsudipta/HTTP-Release-Gate/pull/{pr}"
-          navy = "0.07 0.13 0.22"
-          teal = "0.04 0.43 0.39"
-          slate = "0.29 0.36 0.43"
-
-          def literal(value):
-              return value.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
-
-          def text(x, y, size, value, font="F1", color=navy):
-              return f"BT /{font} {size} Tf {color} rg 1 0 0 1 {x} {y} Tm ({literal(value)}) Tj ET"
-
-          name = f"@{login}"
-          name_size = min(37, 670 // len(name))
-          lines = [
-              "0.98 0.98 0.96 rg 0 0 842 595 re f",
-              f"{navy} RG 1.4 w 24 24 794 547 re S",
-              f"{teal} rg 24 553 794 18 re f",
-              text(58, 510, 14, "HTTP RELEASE GATE  /  OPEN SOURCE", "F2", teal),
-              text(58, 450, 34, "Certificate of Appreciation", "F2"),
-              text(58, 416, 16, "First merged contribution", color=slate),
-              f"{teal} RG 2 w 58 392 m 784 392 l S",
-              text(58, 354, 15, "Presented to", color=slate),
-              text(58, 302, name_size, name, "F2"),
-              text(58, 255, 17, "In recognition of your first successfully merged contribution to"),
-              text(58, 230, 17, "HTTP Release Gate. Thank you for helping improve the project."),
-              text(58, 201, 16, "Welcome to our open-source contributor community!", "F2", teal),
-              f"{navy} RG 0.5 w 58 158 m 784 158 l S",
-              text(58, 130, 15, "Sudipta Patra", "F2"),
-              text(58, 110, 12, "Maintainer, HTTP Release Gate", color=slate),
-              text(524, 130, 12, f"Merged: {date} (UTC)", "F2"),
-              text(524, 110, 12, f"Pull request #{pr}", color=slate),
-              text(58, 77, 10, "Verify contribution: " + url, color=teal),
-              text(58, 50, 10, "Project-issued recognition, not a professional certification or GitHub accreditation.", color=slate),
-          ]
-          stream = "\n".join(lines).encode("ascii")
-          objects = [
-              b"<< /Type /Catalog /Pages 2 0 R >>",
-              b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-              b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R /Annots [7 0 R] >>",
-              b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
-              b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>",
-              f"<< /Length {len(stream)} >>\nstream\n".encode() + stream + b"\nendstream",
-              f"<< /Type /Annot /Subtype /Link /Rect [58 72 500 90] /Border [0 0 0] /A << /S /URI /URI ({literal(url)}) >> >>".encode(),
-          ]
-          pdf = bytearray(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
-          offsets = [0]
-          for index, obj in enumerate(objects, 1):
-              offsets.append(len(pdf))
-              pdf.extend(f"{index} 0 obj\n".encode() + obj + b"\nendobj\n")
-          xref = len(pdf)
-          pdf.extend(f"xref\n0 {len(offsets)}\n0000000000 65535 f \n".encode())
-          for offset in offsets[1:]:
-              pdf.extend(f"{offset:010d} 00000 n \n".encode())
-          pdf.extend(f"trailer\n<< /Size {len(offsets)} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode())
-          Path(os.environ["RUNNER_TEMP"], "certificate-of-appreciation.pdf").write_bytes(pdf)
-          PY
-
+          python3 .github/certificates/render.py --username "$CONTRIBUTOR" \
+            --pr "$PR" --merged-date "$MERGE_DATE" \
+            --output "$RUNNER_TEMP/certificate-of-appreciation.pdf"
       - name: Upload the certificate
-        if: steps.contribution.outputs.first == 'true'
         id: certificate
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: certificate-of-appreciation-pr-${{ steps.contribution.outputs.number }}
+          name: certificate-of-appreciation-pr-${{ needs.identify.outputs.number }}
           path: ${{ runner.temp }}/certificate-of-appreciation.pdf
           if-no-files-found: error
           retention-days: 90
           overwrite: true
 
+  thank:
+    needs: [identify, certificate]
+    if: >-
+      always() && !cancelled() &&
+      needs.identify.result == 'success' && needs.identify.outputs.number != '' &&
+      (needs.identify.outputs.first == 'false' || needs.certificate.result == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      pull-requests: write
+    steps:
+      # No repository checkout, untrusted code, or artifact downloads in the write job.
       - name: Post the appropriate appreciation message
-        if: steps.contribution.outputs.number != ''
         env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ steps.contribution.outputs.number }}
-          AUTHOR: ${{ steps.contribution.outputs.author }}
-          FIRST: ${{ steps.contribution.outputs.first }}
-          CERTIFICATE_URL: ${{ steps.certificate.outputs.artifact-url }}
+          PR: ${{ needs.identify.outputs.number }}
+          AUTHOR: ${{ needs.identify.outputs.author }}
+          FIRST: ${{ needs.identify.outputs.first }}
+          CERTIFICATE_URL: ${{ needs.certificate.outputs.artifact_url }}
         run: |
           set -euo pipefail
           marker='<!-- http-release-gate-merged-thanks -->'
           [[ "$PR" =~ ^[1-9][0-9]*$ && "$AUTHOR" =~ ^[A-Za-z0-9][A-Za-z0-9-]{0,38}$ ]]
+          existing=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --jq '
+            .[] | select(.user.login == "github-actions[bot]"
+              and ((.body // "") | startswith("<!-- http-release-gate-merged-thanks -->"))) | .id
+          ')
+          [[ -z "$existing" ]] || exit 0
           if [[ "$FIRST" == true ]]; then
             [[ "$CERTIFICATE_URL" == "https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts/"* ]]
             body="$marker
@@ -185,7 +152,7 @@ jobs:
           **Sudipta Patra**  
           Maintainer, HTTP Release Gate
 
-          _This is project-issued appreciation, not a professional certification or official GitHub award._"
+          _Issued in recognition of an open-source contribution. This is not an accredited professional certification or a GitHub-issued award._"
           else
             body="$marker
           Thank you, @$AUTHOR, for your contribution to **HTTP Release Gate**! 🎉
