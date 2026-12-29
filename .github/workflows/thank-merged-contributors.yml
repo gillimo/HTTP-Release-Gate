@@ -1,0 +1,52 @@
+name: Thank merged contributors
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  thank:
+    # Only run in the upstream repository, never in a contributor's fork.
+    if: github.repository_id == '1503407516'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      pull-requests: write
+    concurrency:
+      group: thank-contributor-${{ github.sha }}
+      cancel-in-progress: false
+    steps:
+      # No checkout, contributor code, third-party actions, or additional secrets.
+      - name: Thank the author of the merged pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          marker='<!-- http-release-gate-merged-thanks -->'
+          numbers=$(gh api --paginate "$api/commits/$GITHUB_SHA/pulls" --jq '.[].number')
+          while IFS= read -r number; do
+            [[ "$number" =~ ^[1-9][0-9]*$ ]] || continue
+            pr=$(gh api "$api/pulls/$number")
+            # Confirm this exact main update was a merge, not a direct push.
+            author=$(jq -r --arg sha "$GITHUB_SHA" --arg repo "$GITHUB_REPOSITORY" '
+              select(.merged == true and .merge_commit_sha == $sha
+                and .base.ref == "main" and .base.repo.full_name == $repo
+                and .user.type == "User" and .user.id != 38002776)
+              | .user.login // empty
+            ' <<< "$pr")
+            [[ "$author" =~ ^[A-Za-z0-9][A-Za-z0-9-]*$ ]] || continue
+            existing=$(gh api --paginate "$api/issues/$number/comments" --jq '
+              .[] | select(.user.login == "github-actions[bot]"
+                and ((.body // "") | startswith("<!-- http-release-gate-merged-thanks -->")))
+              | .id
+            ')
+            [[ -z "$existing" ]] || continue
+            body="$marker
+          Thank you, @$author, for your contribution to **HTTP Release Gate**! 🎉
+
+          Your pull request has been successfully merged. We appreciate your time and effort in improving the project and look forward to your future contributions."
+            gh api --method POST "$api/issues/$number/comments" -f body="$body" --silent
+          done <<< "$numbers"
