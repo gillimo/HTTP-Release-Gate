@@ -150,7 +150,7 @@ Keep your existing k6 test. Review supports a [limited set of thresholds, for al
 
 ## Project direction
 
-Our [Road to v2.0](ROADMAP.md) focuses on **release policy intelligence**: review the rules as well as the application. Planned work includes historical replay, trusted guardrails, mutation-based coverage, cross-environment comparisons, time-limited exceptions, auditable decisions, signed evidence provenance, structural coverage and deeper response-assertion review. See the [planned features and issue links](ROADMAP.md#planned-feature-backlog). These are proposals, not shipped capabilities or deployment approvals.
+Our [Road to v2.0](ROADMAP.md) focuses on **release policy intelligence**: review the rules as well as the application. Planned work includes historical replay, trusted guardrails, mutation-based coverage, cross-environment comparisons, time-limited exceptions, auditable decisions, signed evidence provenance, structural coverage and deeper response-assertion review. Proposed free, self-hosted governance includes per-finding PR approvals/rejections, reviewer audit trails, an opt-in required merge check and team rules across repositories, without artificial reviewer or repository caps. Platform limits and hosting costs still apply. See the [planned features and issue links](ROADMAP.md#planned-feature-backlog) to contribute. These are proposals, not shipped capabilities or deployment approvals.
 
 We remain focused on efficient, reproducible, bounded checks that complement existing test tools; see [performance engineering](docs/performance.md).
 

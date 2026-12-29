@@ -29,7 +29,7 @@ The following version milestones are proposed development priorities, not fixed 
 | v1.2 | Policy review depth | Extend supported response requirements and per-route evidence review; stabilize versioned reports and CI summaries. |
 | v1.3 | CI/CD adoption and historical replay | Compare fixed historical evidence across proposed policies; make trusted policy review practical in CI, with safe imports and examples. |
 | v1.4 | Policy intelligence and performance | Trusted guardrails, bounded policy mutation testing and environment comparisons, with reproducible benchmarks and efficient execution. |
-| v1.5+ | Governance, interoperability and release reliability | Time-limited exceptions, audit records, signed evidence provenance, structural coverage, SBOMs and compatibility contracts. |
+| v1.5+ | Governance, interoperability and release reliability | Time-limited exceptions, audit records, per-finding approvals, opt-in merge gating, team/repository review rules, signed evidence provenance, structural coverage, SBOMs and compatibility contracts. |
 | v2.0 | Production-grade release policy intelligence (goal) | Deliver a fast, secure, explainable workflow with a validated policy review engine, trusted evidence handling, supported integrations, measured performance and documented compatibility. |
 
 ## Planned feature backlog
@@ -47,6 +47,10 @@ These items are proposed, subject to design review, security validation, compati
 | [#163](https://github.com/ppsudipta/HTTP-Release-Gate/issues/163) | Signed evidence verification | Optionally authenticate provenance using established verification tooling. | v1.5+ |
 | [#164](https://github.com/ppsudipta/HTTP-Release-Gate/issues/164) | Structural policy coverage | Compare configured checks with an expected inventory, distinct from measured coverage. | v1.5+ |
 | [#165](https://github.com/ppsudipta/HTTP-Release-Gate/issues/165) | Advanced JSON assertion review | Reproduce changes to supported type and array-length requirements with the real classifier. | v1.2 |
+| [#172](https://github.com/ppsudipta/HTTP-Release-Gate/issues/172) | Per-finding PR decisions | Approve or reject individual policy findings using authenticated, revision-bound reviewer decisions. | v1.5+ |
+| [#173](https://github.com/ppsudipta/HTTP-Release-Gate/issues/173) | Reviewer audit trail | Preserve who decided what and when, with verifiable provenance and revocation. | v1.5+ |
+| [#174](https://github.com/ppsudipta/HTTP-Release-Gate/issues/174) | Required breaking-change gate | Fail the configured required check while required findings lack valid approvals. | v1.5+ |
+| [#175](https://github.com/ppsudipta/HTTP-Release-Gate/issues/175) | Multi-repository team review | Define trusted reviewer roles and quorum rules independently across repositories. | v1.5+ |
 
 ### v1.2 — Expand the differentiator
 
@@ -72,6 +76,8 @@ These items are proposed, subject to design review, security validation, compati
 - Improve bounded native checks, suite-wide readiness, warm-up handling and latency breakdowns where evidence supports the design ([#46](https://github.com/ppsudipta/HTTP-Release-Gate/issues/46), [#55](https://github.com/ppsudipta/HTTP-Release-Gate/issues/55), [#57](https://github.com/ppsudipta/HTTP-Release-Gate/issues/57), [#99](https://github.com/ppsudipta/HTTP-Release-Gate/issues/99)).
 
 ### v1.5+ — Harden the release contract
+
+**Proposed free, self-hosted review governance (help wanted):** build per-finding PR decisions ([#172](https://github.com/ppsudipta/HTTP-Release-Gate/issues/172)), auditable reviewer events ([#173](https://github.com/ppsudipta/HTTP-Release-Gate/issues/173)), an opt-in required merge check ([#174](https://github.com/ppsudipta/HTTP-Release-Gate/issues/174)), then multi-repository team review rules ([#175](https://github.com/ppsudipta/HTTP-Release-Gate/issues/175)). The intended open-source implementation has no artificial reviewer or repository caps; GitHub permissions, CI resources, storage and hosting may still have limits or costs. Only authenticated, authorized decisions bound to the exact finding and revision count. Missing, rejected, revoked or stale approvals must not pass the configured gate, and human approval cannot override non-overridable guardrails or substitute for deployment authorization. Contributors can work on these individual issues, coordinate dependencies and propose implementation designs before coding.
 
 - Design expiring exceptions ([#161](https://github.com/ppsudipta/HTTP-Release-Gate/issues/161)), audit records ([#162](https://github.com/ppsudipta/HTTP-Release-Gate/issues/162)), optional signed evidence verification ([#163](https://github.com/ppsudipta/HTTP-Release-Gate/issues/163)) and structural coverage ([#164](https://github.com/ppsudipta/HTTP-Release-Gate/issues/164)). Keep verified facts, supplied metadata, findings and human approvals separate.
 - Extend dependency and artifact verification, SBOM coverage and release provenance ([#81](https://github.com/ppsudipta/HTTP-Release-Gate/issues/81)).
