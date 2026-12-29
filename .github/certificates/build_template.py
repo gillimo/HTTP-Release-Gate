@@ -2,11 +2,12 @@
 import argparse
 import math
 from pathlib import Path
-from reportlab.pdfgen import canvas
-from reportlab.lib.pagesizes import A4, landscape
+
 from reportlab.lib.colors import HexColor, white
-from reportlab.pdfbase.pdfmetrics import stringWidth, registerFont
+from reportlab.lib.pagesizes import A4, landscape
+from reportlab.pdfbase.pdfmetrics import registerFont, stringWidth
 from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.pdfgen import canvas
 
 parser = argparse.ArgumentParser(description="Rebuild the embedded certificate PDF template")
 parser.add_argument("--font-dir", type=Path, required=True, help="Directory containing the six named font files")
@@ -81,8 +82,8 @@ for margin,color,width in [(24,NAVY,1.65),(30,GOLD,.9),(35,PALE,.55)]:
 
 # Simple geometric corner ornaments, mirrored around the four corners.
 for x0, y0, sx, sy in [(43,43,1,1),(W-43,43,-1,1),(43,H-43,1,-1),(W-43,H-43,-1,-1)]:
-    def pt(x,y):
-        return x0+sx*x, y0+sy*y
+    def pt(x, y, x0=x0, y0=y0, sx=sx, sy=sy):
+        return x0 + sx * x, y0 + sy * y
     # Double hairline corner and tiny diamond terminal.
     p=c.beginPath()
     p.moveTo(*pt(0,55))
