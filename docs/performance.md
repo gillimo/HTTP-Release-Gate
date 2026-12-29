@@ -31,4 +31,4 @@ Use a dedicated, clearly described benchmark environment where feasible. Hosted 
 
 Publish actual measured results with their method and scope. Compare equivalent workloads and disclose important differences; avoid claiming a universal speedup or naming a fastest tool without supporting data.
 
-See the [roadmap](../ROADMAP.md) for the broader 1.x engineering direction.
+See the [roadmap](../ROADMAP.md) for the broader engineering direction toward v2.0.
