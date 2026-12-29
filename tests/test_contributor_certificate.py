@@ -20,6 +20,8 @@ class ContributorCertificateTests(unittest.TestCase):
         self.assertIn(b"29 December 2026  |  UTC", pdf)
         self.assertIn(b"/URI (https://github.com/ppsudipta/HTTP-Release-Gate/pull/123)", pdf)
         self.assertIn(b"not an accredited professional certification", pdf)
+        self.assertIn(b"Project Maintainers", pdf)
+        self.assertNotIn(b"Sudipta Patra", pdf)
         for marker in (b"CERT_RECIPIENT_", b"CERT_PR_NUMBER_", b"CERT_MERGE_DATE_",
                        b"CERT_VERIFY_LINK_", b"CERT_LINK_"):
             self.assertNotIn(marker, pdf)
