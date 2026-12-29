@@ -4,7 +4,6 @@ import re
 import unittest
 from pathlib import Path
 
-
 CERT_DIR = Path(__file__).resolve().parents[1] / ".github" / "certificates"
 spec = importlib.util.spec_from_file_location("recognition_certificate", CERT_DIR / "render.py")
 assert spec is not None and spec.loader is not None
