@@ -4,13 +4,9 @@
 
 A checkout team tightens p95 from 250 to 200 ms but accidentally removes its p99 limit. In the [20-request checkout example](https://github.com/ppsudipta/HTTP-Release-Gate/blob/main/docs/policy-review.md), all requests succeed. The same run goes from **BLOCK to PASS** because p99 reaches 751 ms. Restore the 400 ms limit and it blocks again.
 
-| Same recorded checkout evidence | p99 | Decision |
-| --- | ---: | --- |
-| Original policy (400 ms p99 limit) | 751.05 ms | **BLOCK** |
-| Proposed policy (p99 limit removed) | 751.05 ms | **PASS** |
-| Proposed policy with p99 limit restored | 751.05 ms | **BLOCK** |
+![Recorded v1.1.0 checkout fixture summary: 20 successful requests, p99 751.05 ms. Original policy BLOCK, proposed policy PASS after removing the p99 limit, restored limit BLOCK.](docs/policy-review-preview.png)
 
-This table summarizes the [recorded fixture](docs/policy-review.md#replay-the-same-measurements), not a production benchmark. Try the separate synthetic demonstration:
+This graphic summarizes the [recorded fixture](docs/policy-review.md#replay-the-same-measurements), not a production benchmark. Try the separate synthetic demonstration:
 
 ```sh
 python -m pip install http-release-gate==1.1.0
