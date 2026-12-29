@@ -11,7 +11,7 @@ http-release-gate review demo
 
 This offline demo generates examples and intentionally exits **1** for review. Exit 0 means no relaxation was found in a bounded search. It cannot approve a deployment. Exit 2 means invalid or unsupported input.
 
-[Replay recorded k6 data or review YAML](https://github.com/ppsudipta/HTTP-Release-Gate/blob/main/docs/policy-review.md) · [Compare tools](#how-is-it-different-from-k6) · [1.x roadmap](https://github.com/ppsudipta/HTTP-Release-Gate/blob/main/ROADMAP.md)
+[Replay recorded k6 data or review YAML](https://github.com/ppsudipta/HTTP-Release-Gate/blob/main/docs/policy-review.md) · [Compare tools](#how-is-it-different-from-k6) · [Road to v2.0](https://github.com/ppsudipta/HTTP-Release-Gate/blob/main/ROADMAP.md)
 
 You can also check a live local API for unexpected responses, errors and slow requests before deployment.
 
@@ -140,7 +140,7 @@ Keep your existing k6 test. Review supports a [limited set of global thresholds 
 
 ## Project direction
 
-Our [1.x roadmap](ROADMAP.md) prioritizes reviewable policy changes, reliable release decisions and [measured performance](docs/performance.md). A useful contribution starts with a case where changing a rule changes the decision.
+Our [Road to v2.0](ROADMAP.md) sets out future milestones for policy review, CI integrations, high performance, security and reliable release decisions, with [measured performance](docs/performance.md) as an engineering priority. A useful contribution starts with a case where changing a rule changes the decision.
 
 ## Contribute
 
