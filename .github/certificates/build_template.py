@@ -140,8 +140,8 @@ spaced("CONTRIBUTOR",seal_x,seal_y-18,size=6.2,tracking=.65,color=NAVY)
 left,right=197,W-197
 line(left-90,194,left+90,194,GOLD,.9)
 spaced("ISSUED BY",left,178,size=8,tracking=1.4,color=GRAY)
-centered_at("Sudipta Patra",left,157,"CertificateSerifBold",19,NAVY)
-centered_at("Maintainer, HTTP Release Gate",left,140,"CertificateSans",9.2,GRAY)
+centered_at("HTTP Release Gate",left,157,"CertificateSerifBold",17,NAVY)
+centered_at("Project Maintainers",left,140,"CertificateSans",9.2,GRAY)
 
 line(right-90,194,right+90,194,GOLD,.9)
 spaced("MERGED CONTRIBUTION",right,178,size=8,tracking=1.05,color=GRAY)
